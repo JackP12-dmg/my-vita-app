@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+<title>VitaAI</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#1D9E75;--gl:#E1F5EE;--gd:#085041;--gm:#0F6E56;
+  --bg:#f0f2ef;--card:#fff;--text:#1a1a18;--muted:#888780;
+  --border:rgba(0,0,0,0.10);--danger:#E24B4A;--dangerl:#FCEBEB;
+  --rm:8px;--rl:12px;--rxl:18px;
+}
+body{
+  background:var(--bg);
+  display:flex;
+  justify-content:center;
+  min-height:100vh;
+  font-family:system-ui,-apple-system,sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#app{
+  width:100%;
+  max-width:480px;
+  background:var(--bg);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  box-shadow:0 0 20px rgba(0,0,0,0.05);
+}
+
+/* AUTH LAYER SCREEN */
+#auth-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:40px 28px;background:var(--card)}
+.auth-logo{width:72px;height:72px;background:var(--gd);border-radius:20px;display:flex;align-items:center;justify-content:center;margin-bottom:24px}
+.auth-logo i{font-size:36px;color:#fff}
+.auth-title{font-size:28px;font-weight:600;color:var(--text);margin-bottom:8px}
+.auth-sub{font-size:15px;color:var(--muted);text-align:center;line-height:1.5;margin-bottom:36px}
+.auth-feats{width:100%;margin-bottom:36px;display:flex;flex-direction:column;gap:14px}
+.af{display:flex;align-items:center;gap:14px}
+.af-icon{width:38px;height:38px;border-radius:10px;background:var(--gl);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.af-icon i{font-size:18px;color:var(--g)}
+.af b{font-weight:500;display:block;font-size:14px;color:var(--text)}
+.af span{font-size:12px;color:var(--muted)}
+.google-btn{width:100%;padding:14px;border-radius:var(--rl);border:1.5px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:500;color:var(--text);cursor:pointer;transition:background .15s}
+.google-btn:hover{background:#f7f7f5}
+.gdiv{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0}
+.gdiv::before,.gdiv::after{content:'';flex:1;height:.5px;background:var(--border)}
+.gdiv span{font-size:12px;color:var(--muted)}
+.guest-btn{width:100%;padding:14px;border-radius:var(--rl);border:none;background:var(--gd);color:#fff;font-size:15px;font-weight:500;cursor:pointer}
+
+/* ONBOARDING FLOW SETUP */
+#onboard-screen{display:none;flex-direction:column;flex:1;background:var(--card);padding:0}
+.ob-top{padding:32px 28px 20px;background:var(--gd);color:#fff}
+.ob-top h2{font-size:22px;font-weight:600;margin-bottom:6px}
+.ob-top p{font-size:14px;opacity:.7}
+.ob-steps{display:flex;gap:6px;padding:16px 28px 0}
+.ob-step{height:3px;flex:1;background:rgba(255,255,255,.25);border-radius:2px;transition:background .3s}
+.ob-step.done{background:#fff}
+.ob-body{flex:1;padding:24px 28px;overflow-y:auto}
+.ob-field{margin-bottom:20px}
+.ob-field label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}
+.ob-field input,.ob-field select{width:100%;padding:12px 14px;border-radius:var(--rl);border:1.5px solid var(--border);font-size:15px;color:var(--text);background:var(--bg);outline:none}
+.ob-field input:focus,.ob-field select:focus{border-color:var(--g)}
+.gender-row{display:flex;gap:10px}
+.gender-opt{flex:1;padding:12px;border-radius:var(--rl);border:1.5px solid var(--border);text-align:center;cursor:pointer;font-size:14px;color:var(--muted);transition:all .15s}
+.gender-opt.sel{border-color:var(--g);background:var(--gl);color:var(--gd);font-weight:500}
+.ob-next{width:100%;padding:14px;border-radius:var(--rl);border:none;background:var(--gd);color:#fff;font-size:15px;font-weight:500;cursor:pointer;margin-top:12px}
+
+/* MAIN VIEW LAYOUT PANELS */
+#main-app{display:none;flex-direction:column;flex:1;height:100vh;position:relative}
+.screen{display:none;flex-direction:column;flex:1;overflow-y:auto;padding-bottom:90px;height:100%}
+.screen.active{display:flex}
+.topbar{background:var(--card);border-bottom:.5px solid var(--border);padding:18px 20px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar h1{font-size:20px;font-weight:500;color:var(--text)}
+.topbar span{font-size:13px;color:var(--muted)}
+
+/* CORE HEALTH DASHBOARD METRICS */
+.hero-card{margin:16px;padding:22px;background:var(--gd);border-radius:var(--rxl);color:#fff;position:relative;overflow:hidden}
+.hero-card::before{content:'';position:absolute;right:-20px;top:-20px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.07)}
+.hero-card::after{content:'';position:absolute;right:30px;bottom:-30px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.04)}
+.hero-greet{font-size:13px;opacity:.7;margin-bottom:4px}
+.hero-score{font-size:48px;font-weight:600;line-height:1;margin:8px 0 4px}
+.hero-lbl{font-size:13px;opacity:.8}
+.hero-sub{font-size:12px;opacity:.55;margin-top:18px}
+.stat-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 16px 16px}
+.stat-card{background:var(--card);border:.5px solid var(--border);border-radius:var(--rl);padding:14px}
+.stat-card .icon{font-size:20px;color:var(--g);margin-bottom:8px}
+.stat-card .val{font-size:22px;font-weight:500;color:var(--text)}
+.stat-card .lbl{font-size:12px;color:var(--muted);margin-top:2px}
+.sec-title{font-size:11px;font-weight:500;color:var(--muted);padding:16px 16px 8px;letter-spacing:.06em;text-transform:uppercase}
+.mood-row{display:flex;gap:8px;padding:0 16px 16px}
+.mood-btn{flex:1;padding:10px 0;font-size:14px;font-weight:500;background:var(--card);border:.5px solid var(--border);border-radius:var(--rl);cursor:pointer;text-align:center;color:var(--text)}
+.mood-btn:hover{background:var(--gl);color:var(--gd)}
+
+/* CAMERA MEAL AI MODULE */
+.meal-section{padding:0 16px 16px}
+.meal-upload{background:var(--card);border:1.5px dashed var(--border);border-radius:var(--rl);padding:28px 20px;text-align:center;cursor:pointer}
+.meal-upload i{font-size:32px;color:var(--muted);margin-bottom:10px;display:block}
+.meal-upload p{font-size:14px;color:var(--muted);margin-bottom:4px}
+.meal-upload span{font-size:12px;color:var(--g);font-weight:500}
+#meal-input{display:none}
+.meal-preview{background:var(--card);border:.5px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-top:16px;padding:16px}
+.meal-analyzing{display:flex;align-items:center;gap:10px;padding:16px;color:var(--muted);font-size:14px;font-style:italic}
+.meal-analyzing i{font-size:20px;color:var(--g);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.meal-macros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.macro-item{background:var(--bg);border-radius:var(--rm);padding:10px;text-align:center}
+.macro-item .mv{font-size:18px;font-weight:500;color:var(--text)}
+.macro-item .ml{font-size:11px;color:var(--muted);margin-top:2px}
+.macro-item.cal .mv{color:var(--gd);font-size:22px}
+.api-key-notice{margin:16px;padding:14px 16px;background:#FFF8E7;border:1px solid #F5C842;border-radius:var(--rl);font-size:13px;color:#7A5C00;line-height:1.5}
+.api-key-row{display:flex;gap:8px;margin-top:10px}
+.api-key-row input{flex:1;padding:9px 12px;border-radius:var(--rm);border:1px solid #F5C842;font-size:13px;outline:none}
+.api-key-row button{padding:9px 14px;border-radius:var(--rm);border:none;background:var(--gd);color:#fff;font-size:13px;font-weight:500;cursor:pointer}
+
+/* CHAT PLATFORM DESIGN */
+.chat-messages{flex:1;padding:16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.msg{max-width:86%;padding:10px 14px;font-size:14px;line-height:1.6;border-radius:18px;word-break:break-word}
+.msg.ai{background:var(--card);border:.5px solid var(--border);color:var(--text);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.user{background:var(--gd);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg.typing{color:var(--muted);font-style:italic}
+.chat-input-row{padding:12px 16px;background:var(--card);border-top:.5px solid var(--border);display:flex;gap:8px;align-items:center;flex-shrink:0}
+.chat-input-row input{flex:1;padding:10px 14px;font-size:14px;border-radius:20px;border:.5px solid var(--border);outline:none;background:#f7f7f5}
+.send-btn{width:38px;height:38px;border-radius:50%;background:var(--gd);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.send-btn i{font-size:18px;color:#fff}
+
+/* SYSTEM BOTTOM NAVIGATION DOCK */
+.bottom-nav{position:absolute;bottom:0;left:0;right:0;background:var(--card);border-top:.5px solid var(--border);display:flex;height:68px;z-index:10}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border:none;background:transparent}
+.nav-item i{font-size:22px;color:var(--muted)}
+.nav-item span{font-size:10px;color:var(--muted)}
+.nav-item.active i,.nav-item.active span{color:var(--g)}
+
+/* SYSTEM TOAST ALERTS */
+.toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(26,26,24,0.95);color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:500;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="auth-screen">
+    <div class="auth-logo"><i class="ti ti-heartbeat"></i></div>
+    <div class="auth-title">VitaAI</div>
+    <div class="auth-sub">Your Android AI health companion. Track metrics and map your daily nutrition.</div>
+    <div class="auth-feats">
+      <div class="af"><div class="af-icon"><i class="ti ti-camera"></i></div><div><b>AI Meal Scanner</b><span>Photo your food — get instant calories &amp; nutrition</span></div></div>
+      <div class="af"><div class="af-icon"><i class="ti ti-activity-heartbeat"></i></div><div><b>System Device Sync</b><span>Runs directly via native hardware webviews</span></div></div>
+      <div class="af"><div class="af-icon"><i class="ti ti-robot"></i></div><div><b>Smart Coaching Logic</b><span>Conversational insights built on biometric updates</span></div></div>
+    </div>
+    <button class="google-btn" id="google-btn">Continue with Google</button>
+    <div class="gdiv"><span>or</span></div>
+    <button class="guest-btn" id="guest-btn">Continue as Guest</button>
+  </div>
+
+  <div id="onboard-screen">
+    <div class="ob-top">
+      <h2>Set up your profile</h2>
+      <p>We'll compute your rest metabolic parameters</p>
+      <div class="ob-steps">
+        <div class="ob-step done" id="obs1"></div>
+        <div class="ob-step" id="obs2"></div>
+        <div class="ob-step" id="obs3"></div>
+      </div>
+    </div>
+    <div class="ob-body">
+      <div id="ob-p1">
+        <div class="ob-field"><label>Your Name</label><input type="text" id="ob-name" placeholder="e.g. Alex"/></div>
+        <div class="ob-field">
+          <label>Gender Baseline</label>
+          <div class="gender-row">
+            <div class="gender-opt sel" data-g="male">Male</div>
+            <div class="gender-opt" data-g="female">Female</div>
+          </div>
+        </div>
+        <button class="ob-next" id="ob-btn1">Continue</button>
+      </div>
+      <div id="ob-p2" style="display:none">
+        <div class="ob-field"><label>Height (cm)</label><input type="number" id="ob-height" placeholder="e.g. 175"/></div>
+        <div class="ob-field"><label>Weight (kg)</label><input type="number" id="ob-weight" placeholder="e.g. 72"/></div>
+        <button class="ob-next" id="ob-btn2">Continue</button>
+      </div>
+      <div id="ob-p3" style="display:none">
+        <div class="ob-field">
+          <label>Activity Factor</label>
+          <select id="ob-activity">
+            <option value="1.2">Sedentary (Minimal exertion)</option>
+            <option value="1.375">Lightly Active (1-3 days mild movement)</option>
+            <option value="1.55" selected>Moderately Active (3-5 days dynamic exercise)</option>
+            <option value="1.725">Extremely Active (Daily intense sports)</option>
+          </select>
+        </div>
+        <button class="ob-next" id="ob-btn3">Finish Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="main-app">
+    <div class="screen active" id="s-home">
+      <div class="topbar"><h1>Dashboard</h1><span id="date-label">Today</span></div>
+      <div class="hero-card">
+        <div class="hero-greet">Target Basal Metabolic Rate</div>
+        <div class="hero-score" id="dash-bmr">—</div>
+        <div class="hero-lbl">kcal / day calculated at rest</div>
+        <div class="hero-sub" id="dash-tdee">Total Energy Daily Expenditure: — kcal</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="icon"><i class="ti ti-walk"></i></div>
+          <div class="val" id="card-steps">0</div>
+          <div class="lbl">Steps Tracked</div>
+        </div>
+        <div class="stat-card">
+          <div class="icon"><i class="ti ti-droplet"></i></div>
+          <div class="val" id="card-water">0.0L</div>
+          <div class="lbl">Fluid Intake</div>
+        </div>
+      </div>
+      <div class="sec-title">Quick Adjust Logs</div>
+      <div class="mood-row">
+        <button class="mood-btn" onclick="addWater(0.25)">+250ml Water</button>
+        <button class="mood-btn" onclick="addWater(0.5)">+500ml Water</button>
+        <button class="mood-btn" onclick="simulateSteps()">+1,000 Steps</button>
+      </div>
+    </div>
+
+    <div class="screen" id="s-meal">
+      <div class="topbar"><h1>Nutrition Scanner</h1></div>
+      <div id="api-key-banner" class="api-key-notice">
+        <b>Anthropic Token Connection Required</b>
+        To power the local computer-vision scanner models, provide your Anthropic key:
+        <div class="api-key-row">
+          <input type="password" id="api-key-input" placeholder="sk-ant-..."/>
+          <button onclick="commitApiKey()">Save Key</button>
+        </div>
+      </div>
+      <div class="meal-section">
+        <div class="meal-upload" onclick="triggerFileInput()">
+          <i class="ti ti-camera"></i>
+          <p>Launch Camera Hardware</p>
+          <span>Snap photo to estimate calories &amp; macros</span>
+        </div>
+        <input type="file" id="meal-input" accept="image/*" capture="environment" onchange="processImageScan(event)"/>
+      </div>
+      <div id="scan-feedback-container" style="padding: 0 16px;"></div>
+    </div>
+
+    <div class="screen" id="s-chat">
+      <div class="topbar"><h1>Health Logic AI</h1></div>
+      <div class="chat-messages" id="chat-box">
+        <div class="msg ai">Interface fully synced. Ask me anything about your current nutrition goals.</div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chat-input-field" placeholder="Ask something..."/>
+        <button class="send-btn" onclick="dispatchMessage()"><i class="ti ti-send"></i></button>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+It 
